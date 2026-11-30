@@ -2285,7 +2285,7 @@ PrefabInstance:
       objectReference: {fileID: 669536388}
     - target: {fileID: 763614988629589717, guid: 460ac74e872322f4cb07797d72704aa7, type: 3}
       propertyPath: onEnterDoor.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
-      value: 
+      value: GoToUpRoom
       objectReference: {fileID: 0}
     - target: {fileID: 763614988629589717, guid: 460ac74e872322f4cb07797d72704aa7, type: 3}
       propertyPath: onEnterDoor.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName

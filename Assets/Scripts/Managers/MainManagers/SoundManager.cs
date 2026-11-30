@@ -8,6 +8,8 @@ public class SoundManager : MonoBehaviour
     [SerializeField] private AudioSource musicSource;
     [SerializeField] private AudioSource sfxSource;
 
+    private AudioClip defaultMusic;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -18,6 +20,11 @@ public class SoundManager : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
+    }
+
+    private void Start()
+    {
+        defaultMusic = musicSource.clip;
     }
 
     private void Update()
@@ -60,5 +67,13 @@ public class SoundManager : MonoBehaviour
     {
         sfxSource.pitch = soundEffect.pitch;
         sfxSource.PlayOneShot(soundEffect.clip, soundEffect.volume * SettingsManager.GetVolume());
+    }
+
+    public void ChangeToDefaultMusic()
+    {
+        musicSource.Stop();
+        musicSource.clip = defaultMusic;
+        musicSource.loop = true;
+        musicSource.Play();
     }
 }

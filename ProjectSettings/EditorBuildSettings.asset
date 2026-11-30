@@ -12,11 +12,17 @@ EditorBuildSettings:
     path: Assets/Scenes/RoomMenu.unity
     guid: c305ea5fadd96d54993fedfd3278581b
   - enabled: 1
+    path: Assets/Scenes/Credits.unity
+    guid: d52bdb953276d054980607aec2df9d98
+  - enabled: 1
     path: Assets/Scenes/Settings.unity
     guid: 2644950b9cbd9ea4396f155d0b0136b2
   - enabled: 1
     path: Assets/Scenes/Game.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
+  - enabled: 1
+    path: Assets/Scenes/Levels/Game2.unity
+    guid: 9bca39a42e541c446ae0945436cbcfb3
   - enabled: 1
     path: Assets/Scenes/Levels/Game7.unity
     guid: 50bd1028bb59f4f42bdfb6ef4ff08b40

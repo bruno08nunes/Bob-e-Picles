@@ -74,12 +74,19 @@ public class GameManager : NetworkBehaviour
         GameUIManager.Instance.DisableGameOverScreen();
     }
 
+    [Rpc(SendTo.ClientsAndHost)]
+    private void ResetMusicRpc()
+    {
+        SoundManager.Instance.ChangeToDefaultMusic();
+    }
+
     private void Reset()
     {
         SceneController.GoToFirstRoom();
         ResetValuesRpc();
         InstantiateHeartsRpc();
         DisableGameOverRpc();
+        ResetMusicRpc();
     }
 
     private IEnumerator AnyButtonPressed()
