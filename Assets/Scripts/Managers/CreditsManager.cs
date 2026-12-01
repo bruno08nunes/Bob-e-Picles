@@ -5,6 +5,8 @@ using UnityEngine.SceneManagement;
 public class CreditsManager : MonoBehaviour
 {
     [SerializeField] RectTransform credits;
+    [SerializeField] float startTime = 4f;
+    [SerializeField] float exitTime = 20f;
 
     bool isRolling = false;
 
@@ -29,14 +31,14 @@ public class CreditsManager : MonoBehaviour
 
     IEnumerator StartRollCredits()
     {
-        yield return new WaitForSeconds(4f);
+        yield return new WaitForSeconds(startTime);
 
         isRolling = true;
     }
 
     IEnumerator GoToMainMenu()
     {
-        yield return new WaitForSeconds(20f);
+        yield return new WaitForSeconds(exitTime);
 
         SceneManager.LoadScene("MainMenu");
     }
