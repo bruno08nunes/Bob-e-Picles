@@ -212,7 +212,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1.8510637, y: 1}
   m_EdgeRadius: 0
 --- !u!1 &269673342
 GameObject:
@@ -6634,7 +6634,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1.8510637, y: 1}
   m_EdgeRadius: 0
 --- !u!114 &1574587075
 MonoBehaviour:
@@ -10898,7 +10898,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1.8510637, y: 1}
   m_EdgeRadius: 0
 --- !u!1001 &859983463660069223
 PrefabInstance:

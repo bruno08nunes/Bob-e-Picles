@@ -1,5 +1,6 @@
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class PlayerSpawner : NetworkBehaviour
 {
@@ -18,6 +19,50 @@ public class PlayerSpawner : NetworkBehaviour
 
         if (!IsServer || GameManager.Instance.HasGameStarted)
         {
+            return;
+        }
+
+        if (GameStatusManager.Instance.isSingleplayer)
+        {
+            NetworkObject player = Instantiate(
+                bobPrefab,
+                player1SpawnPoint.position,
+                player1SpawnPoint.rotation
+            );
+
+            PlayerInput playerInput = player.GetComponent<PlayerInput>();
+
+            if (playerInput != null && Keyboard.current != null)
+            {
+                playerInput.SwitchCurrentControlScheme(
+                    "Keyboard&Mouse",
+                    Keyboard.current
+                );
+            }
+
+            player.Spawn();
+
+            NetworkObject player2 = Instantiate(
+                piclesPrefab,
+                player2SpawnPoint.position,
+                player2SpawnPoint.rotation
+            );
+
+            PlayerInput playerInput2 = player2.GetComponent<PlayerInput>();
+            GameStatusManager.Instance.playerInput2 = playerInput2;
+
+            if (playerInput2 != null && Gamepad.current != null)
+            {
+                playerInput2.SwitchCurrentControlScheme(
+                    "Gamepad",
+                    Gamepad.current
+                );
+            }
+
+            player2.Spawn();
+
+            GameManager.Instance.StartGame();
+
             return;
         }
 

@@ -40,7 +40,7 @@ public class PlayerAttack : NetworkBehaviour
         if (Time.time < nextAttackTime)
             return;
 
-        if (!InputManager.WasAttackPressed())
+        if (!playerMove.WasAttackPressed())
             return;
 
         if (GameManager.Instance.IsPaused)

@@ -47,7 +47,10 @@ public class FinalManager : NetworkBehaviour
         yield return new WaitForSeconds(20f);
 
         CancelInvoke(nameof(Lightning));
-        SessionManager.Instance.LeaveRoom();
+        if (SessionManager.Instance != null)
+        {
+            SessionManager.Instance.LeaveRoom();
+        }
         SceneManager.LoadScene("Credits");
     }
 }

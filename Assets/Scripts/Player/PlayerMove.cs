@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class PlayerMove : NetworkBehaviour
 {
@@ -25,6 +26,17 @@ public class PlayerMove : NetworkBehaviour
 
     [Header("Position Lock")]
     [SerializeField] private float positionLockDuration = 0.2f;
+
+    [Header("Local Input")]
+    [SerializeField] private PlayerInput playerInput;
+
+    private InputAction localMoveAction;
+    private InputAction localAttackAction;
+    private InputAction localPauseAction;
+
+    private bool IsSingleplayer =>
+        GameStatusManager.Instance != null &&
+        GameStatusManager.Instance.isSingleplayer;
 
     private float movementLockedUntil;
 
@@ -109,6 +121,19 @@ public class PlayerMove : NetworkBehaviour
 
     private readonly List<RemoteSnapshot> snapshots = new();
 
+    private void InitializeLocalInput()
+    {
+        if (playerInput == null)
+            playerInput = GetComponent<PlayerInput>();
+
+        if (playerInput == null || playerInput.actions == null)
+            return;
+
+        localMoveAction = playerInput.actions.FindAction("Move");
+        localAttackAction = playerInput.actions.FindAction("Attack");
+        localPauseAction = playerInput.actions.FindAction("Pause");
+    }
+
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -121,6 +146,16 @@ public class PlayerMove : NetworkBehaviour
         hashIsWalking = Animator.StringToHash("IsWalking");
         hashX = Animator.StringToHash("X");
         hashY = Animator.StringToHash("Y");
+
+        playerInput = GetComponent<PlayerInput>();
+    }
+
+    private void Start()
+    {
+        if (IsSingleplayer)
+        {
+            InitializeLocalInput();
+        }
     }
 
     public override void OnNetworkSpawn()
@@ -157,8 +192,18 @@ public class PlayerMove : NetworkBehaviour
             collisionCollider.enabled = true;
         }
 
-        if (!IsSpawned || !IsOwner || GameManager.Instance.IsPaused)
+        if (!IsSpawned || GameManager.Instance.IsPaused)
             return;
+
+        if (IsSingleplayer)
+        {
+            if (playerInput == null)
+                return;
+        }
+        else if (!IsOwner)
+        {
+            return;
+        }
 
         CaptureInput();
 
@@ -170,6 +215,28 @@ public class PlayerMove : NetworkBehaviour
         if (!IsSpawned)
             return;
 
+        // LOCAL COOP
+        if (IsSingleplayer)
+        {
+            if (GameManager.Instance.IsPaused)
+            {
+                rb.linearVelocity = Vector2.zero;
+                return;
+            }
+
+            PlayerInputData input = new PlayerInputData
+            {
+                Direction = direction,
+                LookDirection = lookDirection,
+                IsAttacking = IsMovementLocked() || IsAttacking
+            };
+
+            SimulateMovement(input);
+
+            return;
+        }
+
+        // ONLINE
         if (IsServer)
         {
             if (IsOwner)
@@ -206,10 +273,23 @@ public class PlayerMove : NetworkBehaviour
             return;
         }
 
-        direction = Vector2.ClampMagnitude(
-            InputManager.GetMove(),
-            1f
-        );
+        Vector2 inputDirection;
+
+        if (IsSingleplayer)
+        {
+            if (localMoveAction == null)
+                InitializeLocalInput();
+
+            inputDirection = localMoveAction != null
+                ? localMoveAction.ReadValue<Vector2>()
+                : Vector2.zero;
+        }
+        else
+        {
+            inputDirection = InputManager.GetMove();
+        }
+
+        direction = Vector2.ClampMagnitude(inputDirection, 1f);
 
         if (direction == Vector2.zero)
             return;
@@ -366,7 +446,7 @@ public class PlayerMove : NetworkBehaviour
 
     private void LateUpdate()
     {
-        if (!IsSpawned)
+        if (!IsSpawned || IsSingleplayer)
             return;
 
         if (IsServer)
@@ -374,7 +454,6 @@ public class PlayerMove : NetworkBehaviour
             if (stateDirty)
             {
                 BroadcastServerState();
-
                 stateDirty = false;
             }
 
@@ -627,6 +706,16 @@ public class PlayerMove : NetworkBehaviour
 
     public void SetPosition(Vector3 position)
     {
+        if (IsSingleplayer)
+        {
+            LockMovement();
+
+            rb.position = position;
+            rb.linearVelocity = Vector2.zero;
+
+            return;
+        }
+
         SetPositionServerRpc(position);
     }
 
@@ -648,5 +737,34 @@ public class PlayerMove : NetworkBehaviour
 
         rb.position = position;
         rb.linearVelocity = Vector2.zero;
+    }
+
+    public bool CanReadInput =>
+    IsSingleplayer
+        ? playerInput != null
+        : IsSpawned && IsOwner;
+
+    public bool WasAttackPressed()
+    {
+        if (!IsSingleplayer)
+            return InputManager.WasAttackPressed();
+
+        if (localAttackAction == null)
+            InitializeLocalInput();
+
+        return localAttackAction != null &&
+               localAttackAction.WasPressedThisFrame();
+    }
+
+    public bool WasPausePressed()
+    {
+        if (!IsSingleplayer)
+            return InputManager.WasPausePressed();
+
+        if (localPauseAction == null)
+            InitializeLocalInput();
+
+        return localPauseAction != null &&
+               localPauseAction.WasPressedThisFrame();
     }
 }
