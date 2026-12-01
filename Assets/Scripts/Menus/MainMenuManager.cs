@@ -1,11 +1,13 @@
 using Unity.Netcode;
 using Unity.Netcode.Transports.SinglePlayer;
+using Unity.Netcode.Transports.UTP;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class MainMenuManager : MonoBehaviour
 {
     [SerializeField] SinglePlayerTransport singlePlayerTransport;
+    [SerializeField] UnityTransport unityTransport;
 
     public void StartGameLocal()
     {
@@ -19,6 +21,9 @@ public class MainMenuManager : MonoBehaviour
 
     public void StartGameOnline()
     {
+        GameStatusManager.Instance.isSingleplayer = false;
+        NetworkManager.Singleton.NetworkConfig.NetworkTransport = unityTransport;
+
         SceneManager.LoadScene("RoomMenu");
     }
 

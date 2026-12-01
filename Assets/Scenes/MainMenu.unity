@@ -328,6 +328,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   singlePlayerTransport: {fileID: 1204938137}
+  unityTransport: {fileID: 1204938134}
 --- !u!4 &439834975
 Transform:
   m_ObjectHideFlags: 0

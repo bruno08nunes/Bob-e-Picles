@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using TMPro;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class GameUIManager : NetworkBehaviour
 {
@@ -149,6 +150,14 @@ public class GameUIManager : NetworkBehaviour
     public void ExitGameRpc()
     {
         GameManager.Instance.ExitGame();
+
+        if (GameStatusManager.Instance.isSingleplayer)
+        {
+            NetworkManager.Singleton.Shutdown();
+            SceneManager.LoadScene("MainMenu");
+            return;
+        }
+
         SessionManager.Instance.GoBackToMainMenu();
     }
 }
